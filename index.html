@@ -299,9 +299,6 @@ details.qa.bulk .f{margin-top:10px}
 #pp-login .pp-logo{font-family:var(--f-display);font-size:44px;line-height:1;letter-spacing:.02em;margin:0}
 #pp-login .pp-logo span{color:#D9F23B}
 #pp-login .pp-sub{color:#9FB3C8;margin:6px 0 22px;font-size:15px}
-#pp-login .pp-tabs2{display:flex;background:#12324A;border-radius:12px;padding:4px;margin-bottom:18px}
-#pp-login .pp-tabs2 button{flex:1;border:0;background:none;color:#9FB3C8;padding:10px;border-radius:9px;font-weight:600;cursor:pointer}
-#pp-login .pp-tabs2 button.on{background:#1FC8B8;color:#0A2233}
 #pp-login label{display:block;font-size:14px;font-weight:600;margin:0 0 14px}
 #pp-login input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:1px solid #2A4A63;background:#0F2A3F;color:#fff;font-size:16px}
 #pp-login input:focus{outline:2px solid #1FC8B8;border-color:transparent}
@@ -312,35 +309,36 @@ details.qa.bulk .f{margin-top:10px}
 #pp-login .pp-help{font-size:13px;color:#9FB3C8;margin-top:18px;line-height:1.5}
 #pp-login .pp-link{background:none;border:0;color:#1FC8B8;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
 #pp-cargando{position:fixed;inset:0;z-index:99;background:#0A2233;display:flex;align-items:center;justify-content:center;color:#9FB3C8;font-family:var(--f-body)}
+#pp-inst{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:60;max-width:740px;margin:0 auto;
+  background:#0A2233;color:#fff;border-radius:14px;padding:14px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:var(--f-body);font-size:14px;line-height:1.45}
+#pp-inst b{display:block;font-size:16px;margin-bottom:4px;color:#D9F23B}
+#pp-inst .pp-row{display:flex;gap:8px;margin-top:10px}
+#pp-inst button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:15px}
+#pp-inst .pp-si{background:#D9F23B;color:#0A2233;flex:1}
+#pp-inst .pp-no{background:#12324A;color:#C9D6E3}
 </style>
 <div id="pp-cargando">Cargando…</div>
 <div id="pp-login" hidden>
   <div class="pp-box">
     <div class="pp-logo">PADEL<span>PLAY</span></div>
     <p class="pp-sub">Organiza tus partidos y torneos sin perseguir a nadie.</p>
-    <div class="pp-tabs2" role="tablist">
-      <button type="button" id="pp-t-entrar" class="on" role="tab">Entrar</button>
-      <button type="button" id="pp-t-crear" role="tab">Primera vez</button>
-    </div>
     <form id="pp-form" novalidate>
-      <p id="pp-intro" class="pp-help" style="margin:0 0 14px" hidden>Usa el <b>mismo mail con el que compraste</b> y elige una contraseña. Solo lo haces una vez.</p>
-      <label>Tu mail<input id="pp-email" type="email" autocomplete="email" inputmode="email" required></label>
-      <label>Contraseña<input id="pp-pass" type="password" autocomplete="current-password" minlength="6" required></label>
-      <label id="pp-pass2-w" hidden>Repite la contraseña<input id="pp-pass2" type="password" autocomplete="new-password" minlength="6"></label>
+      <label>Escribe el mail con el que compraste<input id="pp-email" type="email" autocomplete="email" inputmode="email" required></label>
       <button class="pp-go" id="pp-go" type="submit">Entrar</button>
       <p class="pp-msg" id="pp-msg" hidden></p>
     </form>
-    <p class="pp-help" id="pp-olvido-w"><button type="button" class="pp-link" id="pp-olvido">¿Olvidaste tu contraseña?</button></p>
-    <p class="pp-help" id="pp-olvido-txt" hidden>Responde el mail de tu compra contándonos que olvidaste la contraseña y te la restablecemos.</p>
+    <p class="pp-help">No necesitas contraseña. La app queda abierta en este celular: la próxima vez entras directo.</p>
   </div>
 </div>
+<div id="pp-inst" hidden role="dialog" aria-label="Instalar PadelPlay"><b>Deja PadelPlay en tu pantalla</b><span id="pp-inst-txt"></span>
+  <div class="pp-row"><button class="pp-si" id="pp-inst-si" hidden>Instalar</button><button class="pp-no" id="pp-inst-no">Ahora no</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   const URL_='https://mlbokcfihmvovathdufr.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sYm9rY2ZpaG12b3ZhdGhkdWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwODcyNzUsImV4cCI6MjExMTY2MzI3NX0.1UZGrik5dv5dMolB4cJ7skEnO1_IBDpgeFCx1mhb4-E', KEY='padelplay.v1', OWNER='padelplay.owner', PEND='padelplay.pendiente', SYNC='padelplay.sync';
   const $i=id=>document.getElementById(id);
   const sb=supabase.createClient(URL_,ANON,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'padelplay.auth'}});
-  let modo='entrar', user=null, timer=null, estado='ok', ultimo=null;
+  let user=null, timer=null, estado='ok', ultimo=null;
 
   const PP=window.PP={email:'',
     estadoTxt(){return estado==='ok'?'✓ Todo guardado en tu cuenta.':estado==='subiendo'?'Guardando…':'Sin conexión: se guarda en este celular y se sube cuando vuelva internet.';},
@@ -366,43 +364,60 @@ details.qa.bulk .f{margin-top:10px}
   });
 
   function msg(t,ok){const m=$i('pp-msg');m.textContent=t;m.className='pp-msg'+(ok?' ok':'');m.hidden=!t;}
-  function setModo(m){modo=m;$i('pp-t-entrar').classList.toggle('on',m==='entrar');$i('pp-t-crear').classList.toggle('on',m==='crear');
-    $i('pp-pass2-w').hidden=m!=='crear';$i('pp-intro').hidden=m!=='crear';$i('pp-go').textContent=m==='crear'?'Crear mi acceso':'Entrar';
-    $i('pp-pass').autocomplete=m==='crear'?'new-password':'current-password';msg('');}
-  $i('pp-t-entrar').onclick=()=>setModo('entrar');
-  $i('pp-t-crear').onclick=()=>setModo('crear');
-  $i('pp-olvido').onclick=()=>{$i('pp-olvido-txt').hidden=false;};
   const q=new URLSearchParams(location.search);
   if(q.get('email'))$i('pp-email').value=q.get('email');
-  if(q.get('primera')!==null)setModo('crear');
 
-  $i('pp-form').onsubmit=async e=>{
-    e.preventDefault();
-    const email=$i('pp-email').value.trim().toLowerCase(), pass=$i('pp-pass').value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg('Revisa el mail: parece que falta algo.');
-    if(pass.length<6)return msg('La contraseña tiene que tener al menos 6 letras o números.');
-    if(modo==='crear'&&pass!==$i('pp-pass2').value)return msg('Las dos contraseñas no son iguales.');
-    const go=$i('pp-go');go.disabled=true;msg('');
+  async function entrar(email){
+    const go=$i('pp-go');go.disabled=true;go.textContent='Entrando…';msg('');
     try{
-      if(modo==='crear'){
-        const r=await fetch(URL_+'/functions/v1/registrar',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON},body:JSON.stringify({email,password:pass})});
-        const j=await r.json().catch(()=>({}));
-        if(!r.ok){
-          if(j.error==='no_compro')msg('No encontramos una compra de PadelPlay con este mail. Usa el mismo mail con el que pagaste. Si acabas de comprar, espera un minuto y prueba de nuevo.');
-          else if(j.error==='ya_existe'){setModo('entrar');msg('Ya tienes acceso con este mail. Entra con tu contraseña.',true);}
-          else msg('No pudimos crear tu acceso. Prueba de nuevo en un momento.');
-          go.disabled=false;return;
-        }
+      const r=await fetch(URL_+'/functions/v1/entrar',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON},body:JSON.stringify({email})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.token_hash){
+        go.disabled=false;go.textContent='Entrar';
+        if(j.error==='no_compro')return msg('No encontramos una compra de PadelPlay con este mail. Revisa que esté bien escrito y que sea el mismo con el que pagaste. Si acabas de comprar, espera un minuto y prueba de nuevo.');
+        return msg('No pudimos entrar. Prueba de nuevo en un momento.');
       }
-      const {error}=await sb.auth.signInWithPassword({email,password:pass});
-      if(error){go.disabled=false;return msg(/invalid/i.test(error.message)?'Mail o contraseña incorrectos. Si es tu primera vez, toca «Primera vez».':'No pudimos entrar. Revisa tu conexión y prueba de nuevo.');}
-      location.reload();
-    }catch(err){go.disabled=false;msg('No hay conexión. Revisa tu internet y prueba de nuevo.');}
+      const {error}=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
+      if(error){go.disabled=false;go.textContent='Entrar';return msg('No pudimos entrar. Prueba de nuevo en un momento.');}
+      localStorage.setItem('padelplay.recien','1');
+      location.replace(location.pathname);
+    }catch(err){go.disabled=false;go.textContent='Entrar';msg('No hay conexión. Revisa tu internet y prueba de nuevo.');}
+  }
+  $i('pp-form').onsubmit=e=>{
+    e.preventDefault();
+    const email=$i('pp-email').value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg('Revisa el mail: parece que falta algo.');
+    entrar(email);
   };
+
+
+  /* ---------- Instalar en la pantalla ---------- */
+  let promptEv=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;if(user)ofrecer();});
+  window.addEventListener('appinstalled',()=>{$i('pp-inst').hidden=true;localStorage.setItem('padelplay.instalada','1');});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  function ofrecer(){
+    if(standalone()||localStorage.getItem('padelplay.instalada'))return;
+    const no=+localStorage.getItem('padelplay.inst-no')||0;
+    if(!localStorage.getItem('padelplay.recien')&&Date.now()-no<3*864e5)return;
+    const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|GSA\//.test(ua), safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)&&!inApp;
+    let txt='';
+    if(promptEv){txt='Ábrela con un toque, como cualquier app.';$i('pp-inst-si').hidden=false;}
+    else if(ios&&safari)txt='Toca el botón <b style="display:inline;color:#fff;font-size:inherit">Compartir</b> (el cuadrado con la flecha, abajo) y elige <b style="display:inline;color:#fff;font-size:inherit">«Agregar a pantalla de inicio»</b>. Al abrirla desde el ícono, escribe tu mail una vez más.';
+    else if(ios)txt='Copia este enlace y ábrelo en <b style="display:inline;color:#fff;font-size:inherit">Safari</b>: app.padelplay.store. Desde ahí la dejas en tu pantalla.';
+    else if(inApp)txt='Abre app.padelplay.store en Chrome para dejarla en tu pantalla.';
+    else return;
+    $i('pp-inst-txt').innerHTML=txt;$i('pp-inst').hidden=false;localStorage.removeItem('padelplay.recien');
+  }
+  $i('pp-inst-si').onclick=async()=>{if(!promptEv)return;promptEv.prompt();const r=await promptEv.userChoice.catch(()=>null);promptEv=null;$i('pp-inst').hidden=true;if(r&&r.outcome==='accepted')localStorage.setItem('padelplay.instalada','1');};
+  $i('pp-inst-no').onclick=()=>{$i('pp-inst').hidden=true;localStorage.setItem('padelplay.inst-no',String(Date.now()));localStorage.removeItem('padelplay.recien');};
 
   function arrancar(){
     const s=$i('pp-app'),n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n);
     $i('pp-cargando').remove();
+    setTimeout(ofrecer,1500);
   }
   async function iniciar(){
     const {data:{session}}=await sb.auth.getSession();
@@ -413,7 +428,7 @@ details.qa.bulk .f{margin-top:10px}
       const {data:acc,error:e1}=await sb.rpc('tengo_acceso');
       if(e1)throw e1;
       if(acc!==true){await sb.auth.signOut();$i('pp-cargando').remove();$i('pp-login').hidden=false;
-        msg('Tu acceso a PadelPlay no está activo. Si crees que es un error, responde el mail de tu compra.');return;}
+        msg('Tu acceso a PadelPlay no está activo. Si acabas de comprar, espera un minuto y vuelve a entrar.');return;}
       if(local&&localStorage.getItem(PEND)){await subir();}
       else{
         const {data,error}=await sb.from('datos').select('estado,actualizado').eq('user_id',user.id).maybeSingle();
