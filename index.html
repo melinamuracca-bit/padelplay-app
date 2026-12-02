@@ -328,6 +328,7 @@ details.qa.bulk .f{margin-top:10px}
       <p class="pp-msg" id="pp-msg" hidden></p>
     </form>
     <p class="pp-help">No necesitas contraseña. La app queda abierta en este celular: la próxima vez entras directo.</p>
+    <p class="pp-help"><a href="guia.pdf" target="_blank" rel="noopener" style="color:#1FC8B8">Ver la guía paso a paso</a></p>
   </div>
 </div>
 <div id="pp-inst" hidden role="dialog" aria-label="Instalar PadelPlay"><b>Deja PadelPlay en tu pantalla</b><span id="pp-inst-txt"></span>
@@ -684,6 +685,8 @@ function settingsHTML(){
     <div><button class="btn" data-action="pp-salir">Cerrar sesión</button></div></div>
   <div class="card"><h3>Placas y flyers</h3><p class="hint" style="margin:0">Arma tus placas de «Falta 1» y los flyers de tus torneos, y compártelos en WhatsApp o Instagram.</p>
     <div class="day-actions"><a class="btn" href="placas.html">Placas «Falta 1»</a><a class="btn" href="flyers.html">Flyers de torneo</a></div></div>
+  <div class="card"><h3>Guía de uso</h3><p class="hint" style="margin:0">Todo explicado paso a paso, con ejemplos.</p>
+    <div><a class="btn" href="guia.pdf" target="_blank" rel="noopener">Ver la guía paso a paso</a></div></div>
   <div class="card"><h3>Tu liga</h3><label class="f" for="s-liga">Nombre que sale en el ranking y en la imagen
     <input id="s-liga" type="text" placeholder="Ej.: Liga de los martes" value="${esc(S.settings.liga||'')}"></label></div>
   <div class="card"><h3>Respaldo</h3><p class="hint" style="margin:0">Tus datos se guardan solos en tu cuenta: entra con tu mail desde cualquier celular o compu y vas a ver lo mismo. Si quieres, también puedes copiar un respaldo y guardarlo en un chat contigo mismo.</p>
