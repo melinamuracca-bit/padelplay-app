@@ -1,0 +1,14 @@
+# Supabase gratis pausa el proyecto si pasan 7 días sin uso.
+# Esto consulta la base cada 2 días para que nunca se pause. No crea ni cambia nada.
+name: Mantener la base activa
+on:
+  schedule:
+    - cron: "17 10 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -o /dev/null -w "%{http_code}\n" -X POST "https://mlbokcfihmvovathdufr.supabase.co/functions/v1/entrar" \
+            -H "Content-Type: application/json" -d '{"email":"latido@padelplay.store"}'
