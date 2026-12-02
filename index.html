@@ -261,6 +261,7 @@ details.qa.bulk .f{margin-top:10px}
 <header class="top gutter"><div class="in">
   <span class="logo" aria-hidden="true"></span>
   <div class="b-txt"><div class="b-name">PadelPlay</div><div class="b-sub" id="b-sub"></div></div>
+  <a class="icon-btn gear" href="guia.pdf" target="_blank" rel="noopener" aria-label="Guía paso a paso" style="width:auto;padding:0 12px;font-weight:700;text-decoration:none;margin-right:8px;color:inherit;font-size:15px">Guía</a>
   <button class="icon-btn gear" data-action="view" data-v="ajustes" aria-label="Ajustes">⚙</button>
 </div></header>
 
@@ -471,7 +472,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const byDT=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
 
 /* ---------- Datos ---------- */
-function seed(){
+function seed(){return {players:[],courts:[],matches:[],tournaments:[],settings:{myTel:'',liga:''}};}
+function seedEjemplo(){
   const P=[['Martín','Gómez',6,[0,2,3],['noche']],['Lucía','Fernández',5,[1,3],['noche']],['Diego','Romero',6,[],['tarde','noche']],
     ['Sofía','Álvarez',5,[3,4,5],['noche']],['Nicolás','Herrera',6,[0,3],['noche']],['Carla','Medina',5,[3,5],['mañana','noche']],
     ['Facundo','Ruiz',6,[1,3],['noche']],['Valentina','Sosa',7,[4,5],['tarde','noche']],['Tomás','Acosta',6,[5,6],['mañana']],
@@ -587,6 +589,10 @@ function agendaHTML(){
   const lim=addDays(TODAY,7);
   const up=S.matches.filter(m=>m.date>=TODAY&&m.date<=lim&&filled(m)<4).sort(byDT);
   let h='';
+  if(!S.players.length&&!S.matches.length&&!S.courts.length)h+=`<div class="card" style="border:2px solid var(--court)"><h3>Empieza aquí</h3>
+    <p class="hint" style="margin:0">Tu app está vacía y lista para tus datos. En 4 pasos la tienes funcionando:</p>
+    <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7"><li><b>Mira la guía paso a paso</b> (15 minutos).</li><li>Carga tus <b>jugadores</b> (puedes pegar la lista del grupo de una vez).</li><li>Carga tus <b>clubes</b>.</li><li>Arma tu primer <b>partido</b> desde la Agenda.</li></ol>
+    <div class="day-actions"><a class="btn primary" href="guia.pdf" target="_blank" rel="noopener">Ver la guía paso a paso</a><button class="btn" data-action="view" data-v="jugadores">Cargar jugadores</button></div></div>`;
   if(hasExamples())h+=`<div class="note">Estás viendo datos de ejemplo. Cuando quieras empezar con los tuyos, bórralos desde <b>Ajustes</b>.</div>`;
   if(up.length)h+=`<section class="alerts"><h2 class="sec">Por completar esta semana <span class="count">${up.length}</span></h2><ul>`+
     up.map(m=>{const f=4-filled(m);return `<li><button class="alert-row" data-action="open-match" data-id="${m.id}"><span class="a-when">${DOW_S[wd(m.date)]} ${dm(m.date)} · ${m.time}</span><span class="a-where">${esc(courtName(m.courtId))} · ${catTxt(m.cat)}</span><span class="pill warn">falta${f>1?'n':''} ${f}</span></button></li>`}).join('')+`</ul></section>`;
@@ -659,7 +665,7 @@ function renderPList(){
       <button class="row-main" data-action="open-player" data-id="${p.id}"><div class="r-name">${esc(pName(p.id))} ${p.cat?`<span class="chip">${p.cat}ª</span>`:''}</div>
       <div class="r-sub">${dias}${(p.franja||[]).length?' · '+p.franja.join(', '):''}</div>
       <div class="r-sub">${jugados(p.id)} jugados${b?` · <span class="stat-bad">${b} baja${b>1?'s':''}</span>`:''} ${fiabPill(p.id)}</div></button>
-      ${p.tel?`<a class="btn wa sm" href="${wa(p.tel,'Hola '+p.nombre+'!')}" target="_blank" rel="noopener">WhatsApp</a>`:'<span></span>'}</div>`}).join(''):`<p class="empty">No hay jugadores con esa búsqueda.</p>`;
+      ${p.tel?`<a class="btn wa sm" href="${wa(p.tel,'Hola '+p.nombre+'!')}" target="_blank" rel="noopener">WhatsApp</a>`:'<span></span>'}</div>`}).join(''):`<p class="empty">${S.players.length?'No hay jugadores con esa búsqueda.':'Todavía no cargaste jugadores. Toca «+ Jugador» o pega la lista de tu grupo en «Cargar varios de una vez».'}</p>`;
 }
 /* Lugares */
 function mapsUrl(c){return c.maps||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.nombre+' '+(c.dir||'')));}
@@ -792,7 +798,7 @@ function toursHTML(){
 }
 function tplistHTML(){const t=draft,q=(ui.tq||'').trim().toLowerCase();
   const list=sortedPlayers().filter(p=>!q||pName(p.id).toLowerCase().includes(q)||String(p.cat)===q.replace('ª',''));
-  return list.map(p=>`<label class="tp" for="tp-${p.id}"><input type="checkbox" id="tp-${p.id}" data-tp="${p.id}" ${t.players.includes(p.id)?'checked':''}><span class="tp-n">${esc(pName(p.id))}</span>${p.cat?`<span class="chip">${p.cat}ª</span>`:''}</label>`).join('')||'<p class="hint">No hay jugadores con esa búsqueda.</p>';}
+  return list.map(p=>`<label class="tp" for="tp-${p.id}"><input type="checkbox" id="tp-${p.id}" data-tp="${p.id}" ${t.players.includes(p.id)?'checked':''}><span class="tp-n">${esc(pName(p.id))}</span>${p.cat?`<span class="chip">${p.cat}ª</span>`:''}</label>`).join('')||'<p class="hint">'+(S.players.length?'No hay jugadores con esa búsqueda.':'Todavía no cargaste jugadores: primero cárgalos en la pestaña Jugadores.')+'</p>';}
 function tourSummary(t){const N=t.players.length;if(N<4)return `<div class="warnbox">Elige al menos 4 jugadores (van ${N}).</div>`;
   const c=Math.min(Math.floor(N/4),t.canchas),rest=N-c*4,min=t.nRondas*minPer(t.puntos);
   return `<div class="note">${N} jugadores · ${c} cancha${c>1?'s':''} en juego${rest?` · ${rest} descansa${rest>1?'n':''} cada ronda`:''} · ${t.nRondas} rondas, unas ${Math.floor(min/60)} h ${pad(min%60)} min</div>`;}
