@@ -337,7 +337,7 @@ details.qa.bulk .f{margin-top:10px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
-  const URL_='https://mlbokcfihmvovathdufr.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sYm9rY2ZpaG12b3ZhdGhkdWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwODcyNzUsImV4cCI6MjExMTY2MzI3NX0.1UZGrik5dv5dMolB4cJ7skEnO1_IBDpgeFCx1mhb4-E', KEY='padelplay.v1', OWNER='padelplay.owner', PEND='padelplay.pendiente', SYNC='padelplay.sync';
+  const URL_='https://mlbokcfihmvovathdufr.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sYm9rY2ZpaG12b3ZhdGhkdWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwODcyNzUsImV4cCI6MjExMTY2MzI3NX0.1UZGrik5dv5dMolB4cJ7skEnO1_IBDpgeFCx1mhb4-E', KEY='padelplay.v2', OWNER='padelplay.owner', PEND='padelplay.pendiente', SYNC='padelplay.sync';
   const $i=id=>document.getElementById(id);
   const sb=supabase.createClient(URL_,ANON,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'padelplay.auth'}});
   let user=null, timer=null, estado='ok', ultimo=null;
@@ -450,7 +450,7 @@ details.qa.bulk .f{margin-top:10px}
 </script>
 
 <script type="text/plain" id="pp-app">
-const KEY='padelplay.v1';
+const KEY='padelplay.v2';
 const DOW=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
 const DOW_S=['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
